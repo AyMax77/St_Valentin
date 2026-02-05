@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💕 Une question importante...</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating hearts background */
+        .hearts-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 20px;
+            animation: floatUp 4s ease-in infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 50px 60px;
+            box-shadow: 0 25px 80px rgba(255, 107, 129, 0.3);
+            max-width: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b81, #ff4757, #ff6b81);
+        }
+
+        h1 {
+            color: #2d3436;
+            font-size: 1.8em;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .heart-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            display: block;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+            min-height: 60px;
+            position: relative;
+        }
+
+        .btn {
+            padding: 15px 50px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #ff6b81, #ff4757);
+            color: white;
+            box-shadow: 0 10px 30px rgba(255, 71, 87, 0.4);
+        }
+
+        .btn-yes:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 71, 87, 0.5);
+        }
+
+        .btn-no {
+            background: #dfe6e9;
+            color: #636e72;
+            position: absolute;
+            transition: all 0.1s ease;
+        }
+
+        .btn-no:hover {
+            background: #b2bec3;
+        }
+
+        /* Question screens */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, #ff6b81, #ff4757);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            color: #2d3436;
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            border: 2px solid #dfe6e9;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s ease;
+            text-align: center;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #ff6b81;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #ff6b81, #ff4757);
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 71, 87, 0.4);
+        }
+
+        .error-msg {
+            color: #ff4757;
+            margin-top: 15px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .hint {
+            color: #b2bec3;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        /* Rating screen */
+        .rating-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 30px 0;
+        }
+
+        .rating-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid #dfe6e9;
+            background: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #636e72;
+        }
+
+        .rating-btn:hover {
+            border-color: #ff6b81;
+            color: #ff6b81;
+        }
+
+        .rating-btn.correct {
+            background: linear-gradient(135deg, #ff6b81, #ff4757);
+            color: white;
+            border-color: #ff4757;
+            transform: scale(1.1);
+        }
+
+        .wrong-answer-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 30px 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            z-index: 100;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .wrong-answer-popup.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .wrong-answer-popup .emoji {
+            font-size: 4em;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .wrong-answer-popup .message {
+            font-size: 1.3em;
+            color: #2d3436;
+            font-weight: 500;
+        }
+
+        /* Success screen */
+        .success-screen {
+            text-align: center;
+        }
+
+        .success-screen .big-heart {
+            font-size: 6em;
+            animation: heartBeat 1s ease-in-out infinite;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.2); }
+        }
+
+        .success-screen h1 {
+            color: #ff4757;
+            font-size: 2em;
+            margin: 20px 0;
+        }
+
+        .success-screen p {
+            color: #636e72;
+            font-size: 1.2em;
+            line-height: 1.6;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #ff6b81;
+            animation: confettiFall 3s ease-in-out infinite;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts-bg" id="heartsBg"></div>
+    
+    <div class="container">
+        <div class="card">
+            <!-- Screen 1: Main question -->
+            <div class="screen active" id="screen1">
+                <span class="heart-icon">💕</span>
+                <h1>Veux-tu être ma Valentine ?</h1>
+                <div class="buttons">
+                    <button class="btn btn-yes" onclick="sayYes()">Oui 💖</button>
+                    <button class="btn btn-no" id="noBtn" onmouseover="moveButton()" onclick="moveButton()">Non</button>
+                </div>
+            </div>
+
+            <!-- Screen 2: Question 1 -->
+            <div class="screen" id="screen2">
+                <div class="question-number">1</div>
+                <p class="question-text">Depuis combien de temps précisément on est ensemble ? 🥰</p>
+                <input type="text" class="input-field" id="answer1" placeholder="Ex: X ans et X mois">
+                <br>
+                <button class="submit-btn" onclick="checkAnswer1()">Valider 💫</button>
+                <p class="error-msg" id="error1">Hmm, réfléchis bien mon cœur... 💭</p>
+                
+            </div>
+
+            <!-- Screen 3: Question 2 -->
+            <div class="screen" id="screen3">
+                <div class="question-number">2</div>
+                <p class="question-text">Quand est-ce qu'on est partis la première fois en vacances à l'étranger et où ? 🌍✈️</p>
+                <input type="text" class="input-field" id="answer2" placeholder="Ex: Pays, date">
+                <br>
+                <button class="submit-btn" onclick="checkAnswer2()">Valider 💫</button>
+                <p class="error-msg" id="error2">Tu te souviens pas de nos vacances ? 😢</p>
+                
+            </div>
+
+            <!-- Screen 4: Question 3 (Rating) -->
+            <div class="screen" id="screen4">
+                <div class="question-number">3</div>
+                <p class="question-text">Si tu devais noter notre relation de 1 à 10, combien tu mettrais ? 💯</p>
+                <div class="rating-container">
+                    <button class="rating-btn" onclick="wrongAnswer()">1</button>
+                    <button class="rating-btn" onclick="wrongAnswer()">2</button>
+                    <button class="rating-btn" onclick="wrongAnswer()">3</button>
+                    <button class="rating-btn" onclick="wrongAnswer()">4</button>
+                    <button class="rating-btn" onclick="wrongAnswer()">5</button>
+                    <button class="rating-btn" onclick="wrongAnswer()">6</button>
+                    <button class="rating-btn" onclick="wrongAnswer()">7</button>
+                    <button class="rating-btn" onclick="wrongAnswer()">8</button>
+                    <button class="rating-btn" onclick="wrongAnswer()">9</button>
+                    <button class="rating-btn correct" onclick="correctRating()">10</button>
+                </div>
+            </div>
+
+            <!-- Screen 5: Success -->
+            <div class="screen" id="screen5">
+                <div class="success-screen">
+                    <span class="big-heart">💖</span>
+                    <h1>Bonne réponse à tout !</h1>
+                    <p>Tu es officiellement ma Valentine 2026 ! 🎉<br><br>
+                    Je t'aime plus que tout ❤️<br>
+                    Vivement qu'on passe cette journée ensemble ! 🥰</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wrong answer popup -->
+    <div class="wrong-answer-popup" id="wrongPopup">
+        <span class="emoji">🤪😜</span>
+        <p class="message">Hé ho, tu t'es trompée de réponse là !</p>
+    </div>
+
+    <script>
+        // Create floating hearts
+        function createFloatingHearts() {
+            const container = document.getElementById('heartsBg');
+            const hearts = ['💕', '💖', '💗', '💓', '💝', '❤️'];
+            
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 4 + 's';
+                heart.style.fontSize = (15 + Math.random() * 20) + 'px';
+                container.appendChild(heart);
+            }
+        }
+        createFloatingHearts();
+
+        // No button escape - infinite fleeing!
+        const noBtn = document.getElementById('noBtn');
+
+        function moveButton() {
+            const card = document.querySelector('.card');
+            const cardRect = card.getBoundingClientRect();
+            
+            const maxX = cardRect.width - 100;
+            const maxY = 250;
+            
+            const randomX = Math.random() * maxX - maxX/2;
+            const randomY = Math.random() * maxY - 80;
+            
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        }
+
+        function sayYes() {
+            showScreen(2);
+        }
+
+        function showScreen(num) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen' + num).classList.add('active');
+        }
+
+        // Question 1: Time together
+        function checkAnswer1() {
+            const answer = document.getElementById('answer1').value.toLowerCase().trim();
+            const error = document.getElementById('error1');
+            
+            // Accept variations: "3 ans et 1 mois", "3ans 1mois", "3 ans 1 mois", etc.
+            const hasThreeYears = answer.includes('3') && (answer.includes('an') || answer.includes('year'));
+            const hasOneMonth = answer.includes('1') && answer.includes('mois');
+            
+            if (hasThreeYears && hasOneMonth) {
+                error.style.display = 'none';
+                showScreen(3);
+            } else {
+                error.style.display = 'block';
+                shakeElement(document.getElementById('answer1'));
+            }
+        }
+
+        // Question 2: First vacation
+        function checkAnswer2() {
+            const answer = document.getElementById('answer2').value.toLowerCase().trim();
+            const error = document.getElementById('error2');
+            
+            // Accept if contains "turquie" or "turkey" and "2023" or "aout"/"août"/"august" or "16"
+            const hasTurkey = answer.includes('turquie') || answer.includes('turkey');
+            const hasDate = answer.includes('2023') || answer.includes('août') || answer.includes('aout') || answer.includes('16');
+            
+            if (hasTurkey && hasDate) {
+                error.style.display = 'none';
+                showScreen(4);
+            } else if (hasTurkey) {
+                // Partial credit - just turkey is enough
+                error.style.display = 'none';
+                showScreen(4);
+            } else {
+                error.style.display = 'block';
+                shakeElement(document.getElementById('answer2'));
+            }
+        }
+
+        // Question 3: Rating
+        function wrongAnswer() {
+            const popup = document.getElementById('wrongPopup');
+            popup.classList.add('show');
+            
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 1500);
+        }
+
+        function correctRating() {
+            showScreen(5);
+            createConfetti();
+        }
+
+        function shakeElement(element) {
+            element.style.animation = 'none';
+            element.offsetHeight; // Trigger reflow
+            element.style.animation = 'shake 0.5s ease';
+        }
+
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-10px); }
+                75% { transform: translateX(10px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Confetti for success
+        function createConfetti() {
+            const colors = ['#ff6b81', '#ff4757', '#ffa502', '#ff6348', '#ff7f50', '#e84393'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.width = (5 + Math.random() * 10) + 'px';
+                confetti.style.height = (5 + Math.random() * 10) + 'px';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                document.body.appendChild(confetti);
+            }
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('answer1').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') checkAnswer1();
+        });
+        document.getElementById('answer2').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') checkAnswer2();
+        });
+    </script>
+</body>
+</html>
